@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CRUD API</title>
+</head>
+<body>
+    <h2>User Form</h2>
+    <input type="hidden" id="userId">
+    <input type="text" id="name" placeholder="Name">
+    <button onclick="submitForm()">Save</button>
+
+    <h2>Users</h2>
+    <table border="1">
+        <thead><tr><th>ID</th><th>Name</th><th>Actions</th></tr></thead>
+        <tbody id="userTable"></tbody>
+    </table>
+
+    <script>
+        const API_URL = 'http://localhost:5000/users';
+
+        // 1. Fetch and Display Data
+        async function fetchUsers() {
+            const res = await fetch(API_URL);
+            const users = await res.json();
+            const rows = users.map(u => 
+                `<tr>
+                    <td>${u.id}</td>
+                    <td>${u.name}</td>
+                    <td><button onclick="editUser(${u.id}, '${u.name}')">Edit</button></td>
+                </tr>`
+            ).join('');
+            document.getElementById('userTable').innerHTML = rows;
+        }
+
+        // 2. Add/Edit Data (Submit)
+        async function submitForm() {
+            const id = document.getElementById('userId').value;
+            const name = document.getElementById('name').value;
+            const method = id ? 'PUT' : 'POST';
+            const url = id ? `${API_URL}/${id}` : API_URL;
+
+            await fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name })
+            });
+            fetchUsers();
+        }
+
+        // 3. Edit Handler
+        function editUser(id, name) {
+            document.getElementById('userId').value = id;
+            document.getElementById('name').value = name;
+        }
+
+        fetchUsers();
+    </script>
+</body>
+</html>
